@@ -3,4 +3,5 @@ export interface Movie {
   title: string;
   listOfActors: string[];
   ReleaseYear: number;
+  accepted: boolean;
 }

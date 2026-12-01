@@ -16,3 +16,7 @@ export const movieSchema = z.object({
 })
 
 export type movieSchemaType = z.infer<typeof movieSchema>;
+
+export const acceptSchema = z.object({
+      accepted : z.boolean({error : "accepted must be true or false."}),
+});

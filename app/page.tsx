@@ -1,8 +1,8 @@
+import MovieBoard from "@/components/MovieBoard";
 
 const Home = () => {
-  return {
+  return <MovieBoard/>;
+};
 
-  };
-}
 
 export default Home;
