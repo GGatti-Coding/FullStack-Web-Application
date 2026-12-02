@@ -40,7 +40,7 @@ const Footer = () => {
       <div className="max-w-5xl mx-auto px-6 py-10 grid gap-10 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1.2fr]">
         {/* Company information */}
         <section className="sm:col-span-2 md:col-span-1">
-          <h2 className="text-lg font-bold text-slate-900">Talk Board</h2>
+          <h2 className="text-lg font-bold text-slate-900">IMR Movies</h2>
           <span className="mt-2 inline-block text-xs font-semibold text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
             IMR Movie Handler
           </span>
