@@ -125,7 +125,7 @@ create policy "Admins can delete movies"
 -- =====================================================================
 update auth.users
 set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role": "admin"}'::jsonb
-where email = 'admin@imr.example.com';
+where email = 'admintest@example.com'; /* Password: Admintest */
 
 
 -- =====================================================================

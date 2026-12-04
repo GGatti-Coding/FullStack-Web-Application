@@ -22,6 +22,7 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { movieSchema, movieSchemaType } from "@/schemas/movie";
 import { Movie } from "@/schemas/movie";
+import { supabase } from "@/lib/supabase";
 
 // Props: movie is given in edit mode and empty in add mode
 interface MovieFormProps {
@@ -50,10 +51,10 @@ const MovieForm = ({ movie, onSaved, onCancel }: MovieFormProps) => {
     resolver: zodResolver(movieSchema),
     defaultValues: movie
       ? {
-          title: movie.title,
-          actors: movie.actors,
-          release_year: movie.release_year,
-        }
+        title: movie.title,
+        actors: movie.actors,
+        release_year: movie.release_year,
+      }
       : { title: "", actors: [], release_year: 2023 },
   });
 
@@ -65,18 +66,25 @@ const MovieForm = ({ movie, onSaved, onCancel }: MovieFormProps) => {
     const url = movie ? "/api/movies/" + movie.id : "/api/movies";
     const method = movie ? "PUT" : "POST";
 
-    const response = await fetch( url , {
+    // Send the admin's login token so the API and database allow the change
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+
+    const response = await fetch(url, {
       method,
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
+      },
       body: JSON.stringify(data),
     });
 
-    if (response.ok) { 
-    
-      const saved : Movie = await response.json();
+    if (response.ok) {
+
+      const saved: Movie = await response.json();
       onSaved(saved);
-      
-      if (!movie){
+
+      if (!movie) {
         reset(); // only clear after adding
       }
     }
@@ -91,7 +99,7 @@ const MovieForm = ({ movie, onSaved, onCancel }: MovieFormProps) => {
       onSubmit={handleSubmit(onSubmit)}
       className="bg-white rounded-xl border border-slate-200 p-6"
     >
-      // ---- Title field ----
+      {/* ---- Title field ---- */}
       <div className="mb-4">
         <label htmlFor="title" className={labelClass}>
           Movie Title{" "}
@@ -100,7 +108,7 @@ const MovieForm = ({ movie, onSaved, onCancel }: MovieFormProps) => {
         {errors.title && <p className={errorClass}>{errors.title.message}</p>}
       </div>
 
-      // ---- Actors field: typed as text, converted to a list of names ----
+      { /* ---- Actors field: typed as text, converted to a list of names ---- */}
       <div className="mb-4">
         <label htmlFor="actors" className={labelClass}>
           List of Actors in the movie
@@ -108,13 +116,13 @@ const MovieForm = ({ movie, onSaved, onCancel }: MovieFormProps) => {
         <input
           id="actors"
           {...register("actors", {
-            // "Tom Hanks, Tim Allen" → ["Tom Hanks", "Tim Allen"]
+            /* "Tom Hanks, Tim Allen" → ["Tom Hanks", "Tim Allen"] */
             setValueAs: (value) =>
               typeof value === "string"
                 ? value
-                    .split(",")
-                    .map((name) => name.trim())
-                    .filter(Boolean)
+                  .split(",")
+                  .map((name) => name.trim())
+                  .filter(Boolean)
                 : value,
           })}
           placeholder="Tom Hanks, Tim Allen"
@@ -123,7 +131,7 @@ const MovieForm = ({ movie, onSaved, onCancel }: MovieFormProps) => {
         {errors.actors && <p className={errorClass}>{errors.actors.message}</p>}
       </div>
 
-      // ---- Release year field: converted from text to a number ----
+      { /* ---- Release year field: converted from text to a number ---- */}
       <div className="mb-4">
         <label htmlFor="release_year" className={labelClass}>
           Release Year
@@ -141,7 +149,7 @@ const MovieForm = ({ movie, onSaved, onCancel }: MovieFormProps) => {
 
       <p className="text-sm text-rose-700 mb-2">{serverError}</p>
 
-       // ---- Server error message and Save / Cancel buttons ---- 
+       {/* ---- Server error message and Save / Cancel buttons ---- */}
       <button
         type="submit"
         className="w-full rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 transition cursor-pointer"
@@ -152,10 +160,10 @@ const MovieForm = ({ movie, onSaved, onCancel }: MovieFormProps) => {
 
       {movie && (
         <button
-          type = "button"
-          onClick = {onCancel}
-          className = "mt-2 w-full rounded-lg px-4 py-2 font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
-         Cancel      
+          type="button"
+          onClick={onCancel}
+          className="mt-2 w-full rounded-lg px-4 py-2 font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
+          Cancel
         </button>
       )}
     </form>

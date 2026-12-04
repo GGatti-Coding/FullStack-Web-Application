@@ -19,6 +19,8 @@
 import { useState, useEffect } from "react";
 import MovieForm from "@/components/MovieForm";
 import { Movie } from "@/schemas/movie";
+import AdminLogin from "@/components/AdminLogin";
+import { supabase } from "@/lib/supabase";
 
 const MovieBoard = () => {
 
@@ -28,6 +30,7 @@ const MovieBoard = () => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [editingMovie, setEditingMovie] = useState<Movie | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   // ---- Load all movies from the API once, when the page first opens ----
 
@@ -50,6 +53,15 @@ const MovieBoard = () => {
     loadMovies();
   }, []);
 
+  // ---- Watch the login state: admin features only show for the admin ----
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setIsAdmin(session?.user.app_metadata?.role === "admin");
+      setEditingMovie(null);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
   // --- Adds a new movie , or replace the one that was edited ---
   const handleSaved = (saved: Movie) => {
     setMovies((current) =>
@@ -70,9 +82,15 @@ const MovieBoard = () => {
   // ---- Ask for confirmation, delete the movie, then remove it from the list ----
 
   const deleteMovie = async (id: number) => {
-    if (!confirm("Delete this movie? This cannot be undone.")){return};
+    if (!confirm("Delete this movie? This cannot be undone.")) { return };
 
-    const response = await fetch("/api/movies/" + id, { method: "DELETE" });
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+
+    const response = await fetch("/api/movies/" + id, {
+      method: "DELETE",
+      headers: { Authorization: "Bearer " + token },
+    });
 
     if (response.ok) {
       setMovies((current) => current.filter((movie) => movie.id !== id));
@@ -88,15 +106,21 @@ const MovieBoard = () => {
   // ---- Page layout: form on the left, movie list on the right ----
   return (
     <main className="max-w-5xl mx-auto p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-      <section>
-        <h2 className="text-2xl font-bold text-slate-900 mb-4">
-          {editingMovie ? "Edit Movie" : "Add a Movie"}
-        </h2>
-        <MovieForm
-          key={editingMovie?.id ?? "new"}
-          movie={editingMovie}
-          onSaved={handleSaved}
-          onCancel={() => setEditingMovie(null)}/>
+      <section className="flex flex-col gap-6">
+        <AdminLogin isAdmin={isAdmin} />
+
+        {isAdmin && (
+          <div>
+            <h2 className="text-2xl font-bold text-slate-900 mb-4">
+              {editingMovie ? "Edit Movie" : "Add a Movie"}
+            </h2>
+            <MovieForm
+              key={editingMovie?.id ?? "new"}
+              movie={editingMovie}
+              onSaved={handleSaved}
+              onCancel={() => setEditingMovie(null)} />
+          </div>
+        )}
       </section>
 
       <section>
@@ -104,9 +128,9 @@ const MovieBoard = () => {
           Movie list
         </h2>
         <p className="text-sm text-slate-500">{loadingText}</p>
-         <p className="text-sm text-rose-700">{loadError}</p>
+        <p className="text-sm text-rose-700">{loadError}</p>
         <ul className="flex flex-col gap-3">
-          // Show one card per movie with Edit and Delete buttons
+          {/* Show one card per movie with Edit and Delete buttons */}
           {movies.map((movie) => (
             <li
               key={movie.id}
@@ -120,18 +144,22 @@ const MovieBoard = () => {
                 Released in {movie.release_year}
               </p>
               <div className="flex gap-2 mt-3">
-                <button
-                  onClick={() => handleEdit(movie)}
-                  className="rounded-lg px-3 py-1 text-sm font-semibold text-blue-700 hover:bg-blue-50 cursor-pointer"
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={() => deleteMovie(movie.id)}
-                  className="rounded-lg px-3 py-1 text-sm font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
-                >
-                  Delete
-                </button>
+                {isAdmin && (
+                  <div className="flex gap-2 mt-3">
+                    <button
+                      onClick={() => handleEdit(movie)}
+                      className="rounded-lg px-3 py-1 text-sm font-semibold text-blue-700 hover:bg-blue-50 cursor-pointer"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => deleteMovie(movie.id)}
+                      className="rounded-lg px-3 py-1 text-sm font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                )}
               </div>
             </li>
           ))}

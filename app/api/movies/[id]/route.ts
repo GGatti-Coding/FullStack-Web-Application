@@ -17,63 +17,86 @@
 import { supabase } from "@/lib/supabase";
 import { movieSchema } from "@/schemas/movie";
 import { z } from "zod";
+import { getAdminClient } from "@/lib/requireAdmin";
 
 // Next.js gives the id from the URL through params
 interface RouteProps {
-  params: Promise<{id : string}>;
+  params: Promise<{ id: string }>;
 }
 
 // PUT: validate the id and body, then update one movie
-export const PUT = async (request : Request, {params} : RouteProps) => {
-  const {id} = await params;
+export const PUT = async (request: Request, { params }: RouteProps) => {
+  const { id } = await params;
+
+  const db = await getAdminClient(request);
+  if (!db) {
+    return Response.json(
+      { error: "Admins only. Please log in." },
+      { status: 403 },
+    );
+  }
 
   // Step 1: the id must be a positive whole number
-22	
   const idResult = z.coerce.number().int().positive().safeParse(id);
 
   if (!idResult.success) {
     return Response.json(
       { error: "id is invalid, must be a positive integer." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
-  // Step 2: read the body and reject it if it is not 
+  // Step 2: read the body and reject it if it is not
   let body: unknown;
-  try { body = await request.json(); }
-  catch { return Response.json({ error: "Body must be valid JSON." }, { status: 400 }); }
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json(
+      { error: "Body must be valid JSON." },
+      { status: 400 },
+    );
+  }
 
   // Step 3: validate the data with the Zod schema
   const result = movieSchema.safeParse(body);
 
   if (!result.success) {
-     return Response.json(
+    return Response.json(
       { error: result.error.issues[0].message },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
   // Step 4: update the row; maybeSingle gives null when no movie matches
-  const {data , error} = await supabase.from("movies")
-  .update(result.data)
-  .eq("id" , id)
-  .select()
-  .maybeSingle();
+  const { data, error } = await supabase
+    .from("movies")
+    .update(result.data)
+    .eq("id", id)
+    .select()
+    .maybeSingle();
 
-  if (error){
-    return Response.json({error : error.message} , {status : 500});
+  if (error) {
+    return Response.json({ error: error.message }, { status: 500 });
   }
 
-  if (!data){
-    return Response.json({error : "No movie with that id."} , {status : 404});
+  if (!data) {
+    return Response.json({ error: "No movie with that id." }, { status: 404 });
   }
 
-  return Response.json(data , {status : 200});
+  return Response.json(data, { status: 200 });
 };
 
 // DELETE: validate the id, then remove one movie
-export const DELETE = async (request : Request ,{params} : RouteProps) => {
-  const {id} = await params;
+export const DELETE = async (request: Request, { params }: RouteProps) => {
+  const { id } = await params;
+
+  const db = await getAdminClient(request);
+  if (!db) {
+    return Response.json(
+      { error: "Admins only. Please log in." },
+      { status: 403 },
+    );
+  }
 
   // Step 1: the id must be a positive whole number
   const idResult = z.coerce.number().int().positive().safeParse(id);
@@ -81,24 +104,24 @@ export const DELETE = async (request : Request ,{params} : RouteProps) => {
   if (!idResult.success) {
     return Response.json(
       { error: "id is invalid, must be a positive integer." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
   // Step 2: delete the row and check that a movie was actually removed
-  const {data , error} = await supabase.from("movies")
-  .delete()
-  .eq("id" , id)
-  .select();
+  const { data, error } = await supabase
+    .from("movies")
+    .delete()
+    .eq("id", id)
+    .select();
 
   if (error) {
-    return Response.json({error : error.message} , {status : 500});
+    return Response.json({ error: error.message }, { status: 500 });
   }
 
-  if (data.length === 0){
-    return Response.json({error : "No movie with that id."} , {status : 404});
+  if (data.length === 0) {
+    return Response.json({ error: "No movie with that id." }, { status: 404 });
   }
 
-  return Response.json({message : "Deleted"});
+  return Response.json({ message: "Deleted" });
 };
-
