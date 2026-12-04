@@ -109,12 +109,12 @@ export const DELETE = async (request: Request, { params }: RouteProps) => {
   }
 
   // Step 2: delete the row and check that a movie was actually removed
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("movies")
     .delete()
     .eq("id", id)
     .select();
-
+    
   if (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
