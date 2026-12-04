@@ -11,9 +11,9 @@ A web portal for the **Internet Movies Rental Company (IMR)** to manage its movi
 
 | Name | Role |
 |---|---|
-| Tejanpreet Singh Dherdi | [add role, e.g. front-end, API] |
-| [Group member] | [add role, e.g. database] |
-| [Group member] | [add role] |
+| Tejanpreet Singh Dherdi | Styling |
+| Seungwon Lee | Managing the database and final review |
+| Guilherme Gatti | Establishing Authentication |
 
 ## Features
 
@@ -135,8 +135,8 @@ Table `public.movies`:
 
 ## Project Status and Known Limitations
 
-- **Admin login is not built yet.** The database only lets admins add, edit and delete, but the app does not have a login yet, so those three actions are blocked by the database until it exists. Viewing movies works.
-- Planned work: add login with Supabase Auth, make the API routes use the logged-in user's session, and give admin accounts the `admin` role (the SQL for this is in section 6 of `schema.sql`).
+- Done: Admin account; admintest@example.com, password: Admintest (case sensitive)
+- Website Link: https://full-stack-web-application-gamma.vercel.app
 
 ## Notes
 
