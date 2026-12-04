@@ -11,7 +11,7 @@ A web portal for the **Internet Movies Rental Company (IMR)** to manage its movi
 
 | Name | Role |
 |---|---|
-| Tejanpreet Singh Dherdi | Styling |
+| Tejanpreet Singh Dherdi | Styling and building the components |
 | Seungwon Lee | Managing the database and final review |
 | Guilherme Gatti | Establishing Authentication |
 
